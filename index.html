@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دفتر | عينات كتب التلوين والتأسيس</title>
+<style>
+:root{--g:#2e9e5b;--gd:#1f7a43;--bg:#fff9ef;--ink:#2b2b2b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:96px}
+header{background:linear-gradient(135deg,#ffd46b,#ff9f6b);padding:22px 16px;text-align:center}
+header h1{margin:0 0 6px;font-size:26px}
+header p{margin:0;font-size:15px;line-height:1.6}
+.steps{display:flex;gap:8px;justify-content:center;margin:14px 12px;font-size:13px;flex-wrap:wrap}
+.steps span{background:#fff;border-radius:20px;padding:6px 12px;box-shadow:0 1px 3px #0002}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr);max-width:1000px;margin:auto}}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px #0002;display:flex;flex-direction:column;border:3px solid transparent;transition:.15s}
+.card.sel{border-color:var(--g)}
+.card img{width:100%;aspect-ratio:900/1273;object-fit:cover;display:block;background:#eee}
+.card .b{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{margin:0;font-size:15px;text-align:center}
+.card a.s{display:block;text-align:center;font-size:14px;color:var(--gd);text-decoration:none;border:1.5px solid var(--g);border-radius:10px;padding:8px}
+.card button{border:0;border-radius:10px;padding:11px;font-size:15px;font-weight:700;background:#eee;color:var(--ink);cursor:pointer;margin-top:auto}
+.card.sel button{background:var(--g);color:#fff}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 12px #0003;padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:5}
+.bar .c{flex:1;font-size:15px;font-weight:700}
+.bar button{background:#25d366;color:#fff;border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:700;cursor:pointer}
+.bar button:disabled{background:#bbb}
+.bar .x{background:#eee;color:#444;padding:13px 12px;font-size:14px;font-weight:400}
+footer{text-align:center;font-size:13px;color:#777;padding:20px 12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎨 دفتر</h1>
+<p>كتب تلوين وتأسيس عربية للأطفال جاهزة للطباعة<br>افتح العينة المجانية، اختار الكتب اللي عجبتك، وابعت طلبك على واتساب</p>
+</header>
+<div class="steps"><span>١ شوف العينات</span><span>٢ اختار كتبك</span><span>٣ اطلب على واتساب</span></div>
+<div class="grid" id="grid"></div>
+<footer>كل كتاب PDF جاهز للطباعة A4 ويوصلك على واتساب</footer>
+<div class="bar">
+<div class="c" id="count">لسه ما اخترتش كتب</div>
+<button class="x" id="clear" hidden>مسح</button>
+<button id="order" disabled>اطلب على واتساب</button>
+</div>
+<script>
+const NUMBER="201092977623";
+const MAIN="https://ckf404.github.io/daftar-books/";
+let BOOKS=[];
+let sel=new Set();
+const grid=document.getElementById("grid");
+function build(){BOOKS.forEach(([s,n])=>{
+  const d=document.createElement("div");d.className="card";d.id="c-"+s;
+  d.innerHTML=`<img loading="lazy" src="${MAIN}assets/covers/${s}.jpg" alt="${n}"><div class="b"><h3>${n}</h3><a class="s" href="${MAIN}samples/${s}.pdf" target="_blank" rel="noopener">📖 عينة مجانية</a><button type="button">+ أضف للطلب</button></div>`;
+  d.querySelector("button").onclick=()=>{sel.has(s)?sel.delete(s):sel.add(s);render()};
+  grid.appendChild(d);
+});}
+function render(){
+  BOOKS.forEach(([s])=>{const c=document.getElementById("c-"+s);const on=sel.has(s);c.classList.toggle("sel",on);c.querySelector("button").textContent=on?"✓ تمت الإضافة":"+ أضف للطلب"});
+  const n=sel.size;
+  document.getElementById("count").textContent=n?`اخترت ${n} ${n>10?"كتاب":n>2?"كتب":"كتاب"}`:"لسه ما اخترتش كتب";
+  document.getElementById("order").disabled=!n;
+  document.getElementById("clear").hidden=!n;
+  localStorage.setItem("daftarSel",JSON.stringify([...sel]));
+}
+document.getElementById("clear").onclick=()=>{sel.clear();render()};
+document.getElementById("order").onclick=()=>{
+  const list=BOOKS.filter(b=>sel.has(b[0])).map((b,i)=>`${i+1}. ${b[1]}`).join("\n");
+  const msg=`السلام عليكم، عايز أطلب الكتب دي من دفتر:\n${list}\n\nإجمالي: ${sel.size}`;
+  location.href=`https://wa.me/${NUMBER}?text=${encodeURIComponent(msg)}`;
+};
+function s(u){return new Promise((ok,no)=>{const e=document.createElement("script");e.src=u+"?t="+Date.now();e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+(async()=>{
+  try{
+    await s(MAIN+"books.js");
+    const list=await Promise.all(window.BOOKS.map(async b=>{try{const r=await fetch(MAIN+"samples/"+b.slug+".pdf",{method:"HEAD",cache:"no-store"});return r.ok?[b.slug,b.name]:null}catch(e){return null}}));
+    BOOKS=list.filter(Boolean);
+  }catch(e){grid.innerHTML='<p style="grid-column:1/-1;text-align:center">تعذر تحميل الكتب، جرب تحدّث الصفحة</p>';return}
+  try{sel=new Set(JSON.parse(localStorage.getItem("daftarSel")||"[]").filter(x=>BOOKS.some(b=>b[0]===x)))}catch(e){}
+  build();render();
+})();
+</script>
+</body>
+</html>
